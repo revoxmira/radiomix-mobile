@@ -42,7 +42,7 @@
   <div class="list" id="list"></div>
 </main>
 <footer>
-  <p>Lista verificada el 8 de diciembre de 2026. Las señales de RTVE solo funcionan desde España. Las emisoras de YouTube se abren en la app de YouTube.</p>
+  <p>Lista verificada el 8 de diciembre de 2026. Las señales de RTVE solo funcionan desde España. Las emisoras de YouTube se abren en la app de YouTube. Radio 3 se abre en RTVE Play y À Punt Ràdio en su web oficial.</p>
   <p>La lista también está en <a href="radios-estudios-directo.m3u">formato M3U</a>, para TiviMate.</p>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
@@ -62,8 +62,9 @@ function clearError() { errorEl.style.display = 'none'; errorEl.textContent = ''
 function playStation(st) {
   document.querySelectorAll('.station').forEach(b => b.classList.toggle('active', b.dataset.id === st.id));
   clearError();
-  if (st.type === 'youtube') {
-    nowEl.innerHTML = st.name + '<small>Se abre en YouTube. Toca de nuevo si no se abrió.</small>';
+  if (st.type !== 'hls') {
+    const where = st.type === 'youtube' ? 'YouTube' : 'su web oficial';
+    nowEl.innerHTML = st.name + '<small>Se abre en ' + where + '. Toca de nuevo si no se abrió.</small>';
     window.open(st.url, '_blank');
     return;
   }
@@ -94,8 +95,8 @@ fetch('stations.json')
       const b = document.createElement('button');
       b.className = 'station';
       b.dataset.id = st.id;
-      const badge = st.type === 'youtube' ? 'YouTube' : (st.status === 'verified' ? 'En directo' : 'Sin comprobar');
-      const badgeClass = st.type === 'youtube' ? 'badge youtube' : (st.status === 'verified' ? 'badge' : 'badge unchecked');
+      const badge = st.type === 'youtube' ? 'YouTube' : (st.type === 'external' ? 'Web oficial' : (st.status === 'verified' ? 'En directo' : 'Sin comprobar'));
+      const badgeClass = st.type === 'youtube' ? 'badge youtube' : (st.type === 'external' ? 'badge unchecked' : (st.status === 'verified' ? 'badge' : 'badge unchecked'));
       b.innerHTML = '<span class="name">' + st.name + ' <span class="' + badgeClass + '">' + badge + '</span></span>' +
         '<span class="desc">' + st.description + ' ' + st.note + '</span>';
       b.addEventListener('click', () => playStation(st));
