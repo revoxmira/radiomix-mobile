@@ -1,0 +1,14 @@
+#EXTM3U
+# NOTA: Las señales de RTVE solo funcionan desde España.
+# NOTA: Los enlaces en directo de YouTube NO se incluyen en esta lista M3U porque no se reproducen en TiviMate.
+# VERIFICADO: 8-12-2026 hacia las 11:27 (hora de Madrid). RNE, RNE Accesible y Radio 5 devuelven listas con segmentos con fecha de hoy; CMM devuelve lista con segmentos de hoy. Esport3 no se pudo comprobar desde este equipo por bloqueo geográfico ("no disponible en su región"), no porque esté caído en España.
+#EXTINF:-1 tvg-name="RNE Radio Nacional" group-title="Radio en directo - vídeo",RNE Radio Nacional - estudio en directo (verificado en directo el 8-12-2026)
+https://ztnr.rtve.es/ztnr/6982891.m3u8
+#EXTINF:-1 tvg-name="RNE Accesible" group-title="Radio en directo - vídeo",RNE Accesible - mismo estudio con subtítulos (verificado el 8-12-2026, segmentos en directo de hoy, 720p)
+https://rtvelivestream.rtve.es/rtvesec/rne/rne_para_todos_main.m3u8
+#EXTINF:-1 tvg-name="Radio 5 RNE" group-title="Radio en directo - vídeo",Radio 5 RNE (verificado el 8-12-2026, segmentos en directo de hoy, 720p)
+https://ztnr.rtve.es/ztnr/6982917.m3u8
+#EXTINF:-1 tvg-name="Esport3 - Tot Costa Catalunya Ràdio" group-title="Radio en directo - vídeo",Esport3 - Tot Costa, Catalunya Ràdio visual (solo España, sin comprobar por bloqueo geográfico desde el equipo de verificación)
+https://directes-tv-es.3catdirectes.cat/live-origin/esport3-hls/master.m3u8
+#EXTINF:-1 tvg-name="CMM Radio CLM Visual" group-title="Radio en directo - vídeo",CMM Radio CLM Visual (verificado el 8-12-2026, la lista responde con segmentos de hoy)
+https://cdnapisec.kaltura.com/p/2288691/sp/228869100/playManifest/entryId/1_fmx3e3sd/protocol/https/format/applehttp/a.m3u8

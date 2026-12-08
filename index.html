@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RadioMix — Emisoras en directo con cámara</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #101418; color: #f2f4f6; }
+  header { padding: 20px 18px 10px; }
+  h1 { margin: 0; font-size: 28px; }
+  header p { margin: 6px 0 0; color: #aab3bc; font-size: 14px; }
+  main { padding: 0 14px 28px; max-width: 720px; margin: 0 auto; }
+  .player { position: sticky; top: 0; z-index: 2; background: #101418; padding: 10px 0 12px; }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; }
+  .now { margin: 10px 2px 0; font-size: 15px; font-weight: 650; }
+  .now small { display: block; color: #aab3bc; font-weight: 400; font-size: 13px; margin-top: 2px; }
+  .error { display: none; margin: 10px 2px 0; padding: 10px 12px; border-radius: 10px; background: #3a2320; color: #ffd9d2; font-size: 13px; }
+  .list { display: grid; gap: 10px; margin-top: 6px; }
+  button.station { text-align: left; width: 100%; padding: 14px; border: 1px solid #2a323a; border-radius: 14px; background: #1a2027; color: inherit; font: inherit; cursor: pointer; }
+  button.station.active { border-color: #e5484d; background: #2a1d1f; }
+  button.station .name { font-size: 16px; font-weight: 650; display: flex; justify-content: space-between; gap: 10px; }
+  button.station .desc { color: #aab3bc; font-size: 13px; margin-top: 4px; }
+  .badge { flex: none; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #1f6f43; color: #d8ffe9; }
+  .badge.unchecked { background: #6b5a1e; color: #ffedb0; }
+  .badge.youtube { background: #5b2b2e; color: #ffd9d2; }
+  footer { padding: 0 18px 24px; color: #8b959e; font-size: 12px; max-width: 720px; margin: 0 auto; }
+  footer a { color: #c8d2da; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RadioMix</h1>
+  <p>Emisoras de radio que se ven en directo, con cámara desde el estudio.</p>
+</header>
+<main>
+  <div class="player">
+    <video id="video" controls playsinline preload="none" poster=""></video>
+    <p class="now" id="now">Toca una emisora para verla en directo.</p>
+    <p class="error" id="error"></p>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+<footer>
+  <p>Lista verificada el 8 de diciembre de 2026. Las señales de RTVE solo funcionan desde España. Las emisoras de YouTube se abren en la app de YouTube.</p>
+  <p>La lista también está en <a href="radios-estudios-directo.m3u">formato M3U</a>, para TiviMate.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+const video = document.getElementById('video');
+const nowEl = document.getElementById('now');
+const errorEl = document.getElementById('error');
+const listEl = document.getElementById('list');
+let hls = null;
+
+function showError(msg) {
+  errorEl.style.display = 'block';
+  errorEl.textContent = msg;
+}
+function clearError() { errorEl.style.display = 'none'; errorEl.textContent = ''; }
+
+function playStation(st) {
+  document.querySelectorAll('.station').forEach(b => b.classList.toggle('active', b.dataset.id === st.id));
+  clearError();
+  if (st.type === 'youtube') {
+    nowEl.innerHTML = st.name + '<small>Se abre en YouTube. Toca de nuevo si no se abrió.</small>';
+    window.open(st.url, '_blank');
+    return;
+  }
+  nowEl.innerHTML = st.name + '<small>' + st.description + ' ' + st.note + '</small>';
+  if (hls) { hls.destroy(); hls = null; }
+  if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = st.url;
+  } else if (window.Hls && window.Hls.isSupported()) {
+    hls = new Hls();
+    hls.loadSource(st.url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR, function (e, data) {
+      if (data.fatal) showError('No se pudo abrir este directo. Puede ser el bloqueo por país o un corte temporal. Prueba con otra emisora.');
+    });
+  } else {
+    showError('Este navegador no puede reproducir este directo.');
+    return;
+  }
+  video.play().catch(function () {
+    showError('Toca el botón de reproducir del vídeo para empezar.');
+  });
+}
+
+fetch('stations.json')
+  .then(r => r.json())
+  .then(data => {
+    data.stations.forEach(st => {
+      const b = document.createElement('button');
+      b.className = 'station';
+      b.dataset.id = st.id;
+      const badge = st.type === 'youtube' ? 'YouTube' : (st.status === 'verified' ? 'En directo' : 'Sin comprobar');
+      const badgeClass = st.type === 'youtube' ? 'badge youtube' : (st.status === 'verified' ? 'badge' : 'badge unchecked');
+      b.innerHTML = '<span class="name">' + st.name + ' <span class="' + badgeClass + '">' + badge + '</span></span>' +
+        '<span class="desc">' + st.description + ' ' + st.note + '</span>';
+      b.addEventListener('click', () => playStation(st));
+      listEl.appendChild(b);
+    });
+    if (data.stations.length) playStation(data.stations[0]);
+  })
+  .catch(() => showError('No se pudo cargar la lista de emisoras.'));
+</script>
+</body>
+</html>
